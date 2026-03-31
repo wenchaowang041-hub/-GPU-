@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA GPU架构演进深度分析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FFFFFF;
+        }
+        .card {
+            background-color: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 1.25rem; /* 20px */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            position: relative;
+        }
+        .highlight-gradient-blue {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0), rgba(59, 130, 246, 0.05));
+        }
+        .highlight-gradient-green {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0), rgba(16, 185, 129, 0.05));
+        }
+        .highlight-gradient-purple {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0), rgba(139, 92, 246, 0.05));
+        }
+        .highlight-gradient-orange {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0), rgba(249, 115, 22, 0.05));
+        }
+        .highlight-gradient-red {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0), rgba(239, 68, 68, 0.05));
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+        <!-- 标题卡片 -->
+        <div class="card md:col-span-4 md:row-span-1 p-8 flex flex-col justify-center">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-blue"></div>
+            <div class="relative">
+                <div class="text-sm uppercase tracking-wider text-blue-500 font-semibold mb-2">NVIDIA GPU Architecture Evolution</div>
+                <div class="text-4xl md:text-5xl font-bold text-gray-800">从Hopper到Rubin的技术革命</div>
+                <div class="mt-4 text-lg text-gray-600 max-w-3xl">深入分析NVIDIA三代GPU架构的核心技术特征、演进逻辑以及对AI计算生态的深远影响。</div>
+            </div>
+        </div>
+
+        <!-- 架构概览卡片 -->
+        <div class="card md:col-span-1 md:row-span-2 p-6 flex flex-col justify-between">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-green"></div>
+            <div class="relative">
+                <div class="text-2xl font-bold text-gray-800 mb-4">架构演进</div>
+                <div class="space-y-4">
+                    <div class="p-4 bg-green-50 rounded-lg border border-green-100">
+                        <div class="font-bold text-green-800">Hopper (2022)</div>
+                        <div class="text-sm text-green-600 mt-1">AI基础设施飞跃</div>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg border border-purple-100">
+                        <div class="font-bold text-purple-800">Blackwell (2024)</div>
+                        <div class="text-sm text-purple-600 mt-1">生成式AI时代</div>
+                    </div>
+                    <div class="p-4 bg-orange-50 rounded-lg border border-orange-100">
+                        <div class="font-bold text-orange-800">Rubin (2026)</div>
+                        <div class="text-sm text-orange-600 mt-1">六芯片极致协同</div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative mt-6">
+                <i class="fa-solid fa-microchip text-5xl text-green-200"></i>
+            </div>
+        </div>
+
+        <!-- 时间线卡片 -->
+        <div class="card md:col-span-3 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-purple"></div>
+            <div class="relative flex-grow">
+                <div class="text-2xl font-bold text-gray-800 mb-6">架构发布时间轴</div>
+                <div class="relative">
+                    <!-- 时间线 -->
+                    <div class="absolute top-0 bottom-0 left-0 w-1 bg-purple-200"></div>
+                    
+                    <!-- 时间点1 -->
+                    <div class="relative flex items-center mb-12">
+                        <div class="absolute left-0 w-6 h-6 bg-purple-500 rounded-full border-4 border-white shadow-md"></div>
+                        <div class="ml-10">
+                            <div class="text-3xl font-bold text-purple-700">2022年3月</div>
+                            <div class="text-xl font-semibold text-gray-800 mt-1">Hopper架构发布</div>
+                            <div class="text-gray-600 mt-2">H100推出，80GB HBM3，3.35TB/s带宽，代表AI基础设施的重大飞跃</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 时间点2 -->
+                    <div class="relative flex items-center mb-12">
+                        <div class="absolute left-0 w-6 h-6 bg-purple-500 rounded-full border-4 border-white shadow-md"></div>
+                        <div class="ml-10">
+                            <div class="text-3xl font-bold text-purple-700">2024年3月</div>
+                            <div class="text-xl font-semibold text-gray-800 mt-1">Blackwell架构发布</div>
+                            <div class="text-gray-600 mt-2">B200推出，192GB HBM3e，8TB/s带宽，专为生成式AI时代设计</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 时间点3 -->
+                    <div class="relative flex items-center">
+                        <div class="absolute left-0 w-6 h-6 bg-orange-500 rounded-full border-4 border-white shadow-md"></div>
+                        <div class="ml-10">
+                            <div class="text-3xl font-bold text-orange-700">2026年下半年</div>
+                            <div class="text-xl font-semibold text-gray-800 mt-1">Rubin架构量产</div>
+                            <div class="text-gray-600 mt-2">288GB HBM4，13TB/s带宽，50 PFLOPS FP4，六芯片极致协同设计</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品矩阵卡片 -->
+        <div class="card md:col-span-4 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-blue"></div>
+            <div class="relative flex-grow">
+                <div class="text-2xl font-bold text-gray-800 mb-6">各架构代表产品矩阵</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">架构代际</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">产品型号</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">发布时间</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">制程工艺</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">核心特性</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm font-medium">Hopper</span></td>
+                                <td class="py-3 px-4 font-medium">H100</td>
+                                <td class="py-3 px-4">2022年</td>
+                                <td class="py-3 px-4">4nm</td>
+                                <td class="py-3 px-4">80GB HBM3，3.35TB/s带宽</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm font-medium">Hopper</span></td>
+                                <td class="py-3 px-4 font-medium">H200</td>
+                                <td class="py-3 px-4">2024年</td>
+                                <td class="py-3 px-4">4nm</td>
+                                <td class="py-3 px-4">141GB HBM3e，4.8TB/s带宽</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-sm font-medium">Blackwell</span></td>
+                                <td class="py-3 px-4 font-medium">B200</td>
+                                <td class="py-3 px-4">2024年底</td>
+                                <td class="py-3 px-4">4nm 4NP</td>
+                                <td class="py-3 px-4">192GB HBM3e，8TB/s带宽</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-sm font-medium">Blackwell</span></td>
+                                <td class="py-3 px-4 font-medium">B300/GB300</td>
+                                <td class="py-3 px-4">2025年7月</td>
+                                <td class="py-3 px-4">4nm 4NP</td>
+                                <td class="py-3 px-4">288GB HBM3e，Blackwell Ultra架构</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-sm font-medium">Blackwell</span></td>
+                                <td class="py-3 px-4 font-medium">GB200 NVL72</td>
+                                <td class="py-3 px-4">2024年底</td>
+                                <td class="py-3 px-4">4nm 4NP</td>
+                                <td class="py-3 px-4">72个GPU，13.4TB HBM3e</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-sm font-medium">Rubin</span></td>
+                                <td class="py-3 px-4 font-medium">Rubin GPU</td>
+                                <td class="py-3 px-4">2026年下半年</td>
+                                <td class="py-3 px-4">3nm N3P+N5B</td>
+                                <td class="py-3 px-4">288GB HBM4，50 PFLOPS FP4</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="py-3 px-4"><span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-sm font-medium">Rubin</span></td>
+                                <td class="py-3 px-4 font-medium">Vera Rubin Superchip</td>
+                                <td class="py-3 px-4">2026年下半年</td>
+                                <td class="py-3 px-4">3nm+</td>
+                                <td class="py-3 px-4">双Rubin GPU+Vera CPU</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内存带宽演进图表 -->
+        <div class="card md:col-span-2 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-green"></div>
+            <div class="relative flex-grow flex flex-col">
+                <div class="text-2xl font-bold text-gray-800 mb-4">内存带宽演进趋势</div>
+                <div class="flex-grow h-64">
+                    <canvas id="bandwidthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 性能对比图表 -->
+        <div class="card md:col-span-2 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-purple"></div>
+            <div class="relative flex-grow flex flex-col">
+                <div class="text-2xl font-bold text-gray-800 mb-4">AI性能对比 (FP8 TFLOPS)</div>
+                <div class="flex-grow h-64">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 线程调度机制卡片 -->
+        <div class="card md:col-span-4 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-orange"></div>
+            <div class="relative">
+                <div class="text-2xl font-bold text-gray-800 mb-6">线程调度机制的革命性变化</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Hopper调度 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-layer-group text-green-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xl text-gray-800">Hopper</div>
+                                <div class="text-sm text-gray-500">128线程Warp组</div>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                <span>128线程的Warp组MMA架构</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                <span>4个Warp（128个线程）锁步同步</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                <span>保证计算准确性但限制灵活性</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Blackwell调度 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-sitemap text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xl text-gray-800">Blackwell</div>
+                                <div class="text-sm text-gray-500">32线程独立调度</div>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-purple-500 mt-1 mr-2"></i>
+                                <span>32线程执行模式（tcgen05.mma）</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-purple-500 mt-1 mr-2"></i>
+                                <span>单指令延迟降低2.9-11.6倍</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-purple-500 mt-1 mr-2"></i>
+                                <span>打破线程束同步范式</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Rubin调度 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-cogs text-orange-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xl text-gray-800">Rubin</div>
+                                <div class="text-sm text-gray-500">优化的调度机制</div>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-orange-500 mt-1 mr-2"></i>
+                                <span>SM数量从160个增加到224个</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-orange-500 mt-1 mr-2"></i>
+                                <span>Tensor Core宽度翻倍（FP4/FP8）</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-check-circle text-orange-500 mt-1 mr-2"></i>
+                                <span>增强多任务并发处理能力</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 六芯片协同设计卡片 -->
+        <div class="card md:col-span-4 md:row-span-2 p-8 flex flex-col">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-red"></div>
+            <div class="relative">
+                <div class="text-2xl font-bold text-gray-800 mb-6">Rubin架构：六芯片极致协同设计</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 芯片1 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">Vera CPU</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">基于ARM架构的高性能CPU，与GPU紧密集成，提供高效的控制逻辑和数据预处理能力。</p>
+                    </div>
+                    
+                    <!-- 芯片2 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">Rubin GPU</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">新一代GPU核心，配备228个SM单元，支持FP4/FP8精度，提供50 PFLOPS的AI计算能力。</p>
+                    </div>
+                    
+                    <!-- 芯片3 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">NVLink 6交换机</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">提供1.8TB/s的芯片间互连带宽，实现CPU与GPU之间的高效数据传输。</p>
+                    </div>
+                    
+                    <!-- 芯片4 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">ConnectX-9 SuperNIC</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">高性能网络接口卡，支持1.6TB/s的网络带宽，加速多节点间的通信。</p>
+                    </div>
+                    
+                    <!-- 芯片5 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">BlueField-4 DPU</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">数据处理单元，卸载网络、存储和安全等任务，释放GPU计算资源。</p>
+                    </div>
+                    
+                    <!-- 芯片6 -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fa-solid fa-microchip text-red-600 text-xl"></i>
+                            </div>
+                            <div class="font-bold text-lg text-gray-800">Spectrum-6以太网交换机</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">高性能以太网交换机，提供低延迟、高带宽的网络交换能力。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 总结卡片 -->
+        <div class="card md:col-span-4 md:row-span-1 p-8 flex flex-col justify-center">
+            <div class="absolute top-0 left-0 w-full h-full highlight-gradient-blue"></div>
+            <div class="relative">
+                <div class="text-2xl font-bold text-gray-800 mb-4">总结与展望</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <div class="font-semibold text-lg text-blue-700 mb-2">精度革命</div>
+                        <p class="text-gray-600 text-sm">从FP32/FP64到FP8，再到FP4/FP6，每一代都在探索更低精度下的计算可能，为AI工作负载提供最优的精度选择。</p>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-lg text-blue-700 mb-2">内存扩展</div>
+                        <p class="text-gray-600 text-sm">内存容量和带宽的指数级增长直接决定了GPU能够处理的模型规模，从80GB到288GB，GPU正在成为真正的"内存计算"平台。</p>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-lg text-blue-700 mb-2">系统协同</div>
+                        <p class="text-gray-600 text-sm">从单一GPU到超级芯片，再到"六芯片协同"，GPU不再是孤立的计算单元，而是整个计算系统的核心组件。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 内存带宽演进图表
+        const bandwidthCtx = document.getElementById('bandwidthChart').getContext('2d');
+        const bandwidthChart = new Chart(bandwidthCtx, {
+            type: 'bar',
+            data: {
+                labels: ['H100', 'H200', 'B200', 'GB300', 'Rubin'],
+                datasets: [{
+                    label: '内存带宽 (TB/s)',
+                    data: [3.35, 4.8, 8.0, 8.0, 13.0],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.6)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.6)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(249, 115, 22, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(139, 92, 246, 1)',
+                        'rgba(139, 92, 246, 1)',
+                        'rgba(249, 115, 22, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // 性能对比图表
+        const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(performanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['H100', 'H200', 'B200', 'GB300', 'Rubin'],
+                datasets: [{
+                    label: 'FP8 TFLOPS',
+                    data: [3958, 4500, 9000, 12000, 16000],
+                    fill: true,
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderColor: 'rgba(139, 92, 246, 1)',
+                    tension: 0.3,
+                    pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(139, 92, 246, 1)'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
